@@ -12,6 +12,7 @@ This Fork added **Super Mario 64 Co-op Deluxe with sm64iquedx patch** Support, A
 > 可以在 [GitHub Releases](https://github.com/Toad114514/SM64-Reloaded/releases/latest) 找到发行文件
 
 ![](/sm64-reloaded.jpg)
+![](/sm64iquedx.png)
 
 ## Porting scripts
 
