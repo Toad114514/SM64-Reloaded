@@ -1,20 +1,18 @@
-# SM64 Reloaded (but sm64iquedx Supported
+# SM64 Reloaded
 
-SM64 Reloaded is an UHD texture pack for GLideN64, rt64, Dolphin, sm64ex (including forks), Ghostship and Jabo.
+SM64 Reloaded is an UHD texture pack ...and
 
-This Fork added Super Mario 64 Co-op Deluxe (with sm64iquedx patch) Support
+This Fork added Super Mario 64 Co-op Deluxe with sm64iquedx patch Support
 
 > [!IMPORTANT]
 > Release files can be found over at [GitHub Releases](https://github.com/Toad114514/SM64-Reloaded/releases/latest).
 
 ![](/sm64-reloaded.jpg)
 
-
-
 ## Porting scripts
 
 > [!Tip]
-> This repository contains scripts for automated porting of textures to supported platforms. They require bash v4 and a native Linux environment. On Windows, it is recommended to use WSL2 from within the `wsl.localhost` file system. The scripts will also work using MSYS2, but file operations are going to run much slower. Currently available are `dolphin.sh`, `ghostship.sh`, `jabo.sh` and `sm64ex.sh`.
+> This repository contains scripts for automated porting of textures to supported platforms. They require bash v4 and a native Linux environment. On Windows, it is recommended to use WSL2 from within the `wsl.localhost` file system. The scripts will also work using MSYS2, but file operations are going to run much slower. Currently available are `dolphin.sh`, `ghostship.sh`, `jabo.sh` `sm64ex.sh` and `sm64iquedx.sh`.
 
 Make script executable and run it:
 
@@ -29,17 +27,7 @@ chmod u+x dolphin.sh
 Ported files will be available inside `_build`.
 
 
-## sm64ex
-
-> [!IMPORTANT]
-> Depending on the fork used, it's required to build with `EXTERNAL_DATA=1`.
-
-Supported are sm64ex and most forks based on it such as sm64rt (DDS recommended) and render96ex. The textures can be read from a `.zip` file that sits inside the `build/us_pc/res` directory next to `base.zip`. It is also possible to be unpacked, following the same folder structure as the one inside `base.zip`.
-
-> [!NOTE]
-> For sm64coopdx, the pack goes into `dynos/packs`, with a directory such as `dynos/packs/SM64 Reloaded` containing the folders `actors`, `levels` and `textures`.
-
-## sm64coopdx +sm64iquedx Patch
+## sm64iquedx Patch
 
 Based on sm64ex port, but it will generate iQue Font and HUD Characters first
 
