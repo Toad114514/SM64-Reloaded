@@ -2,10 +2,13 @@
 
 SM64 Reloaded is an UHD texture pack ...and
 
-This Fork added Super Mario 64 Co-op Deluxe with sm64iquedx patch Support
+This Fork added **Super Mario 64 Co-op Deluxe with sm64iquedx patch** Support, About [Patch-Side Support are here](https://github.com/Toad114514/sm64iquedx/commit/dd8f3f83c4b16771e086435af0a220cca16a94db)
+
+此分支添加了 **sm64iquedx 补丁的 Super Mario 64 Co-op Deluxe** 支持，关于 [补丁侧支持的更新在这](https://github.com/Toad114514/sm64iquedx/commit/dd8f3f83c4b16771e086435af0a220cca16a94db)
 
 > [!IMPORTANT]
 > Release files can be found over at [GitHub Releases](https://github.com/Toad114514/SM64-Reloaded/releases/latest).
+> 可以在 [GitHub Releases](https://github.com/Toad114514/SM64-Reloaded/releases/latest) 找到发行文件
 
 ![](/sm64-reloaded.jpg)
 
@@ -72,3 +75,6 @@ Contributors:
 - **turpinator:** Link icon (Termina Invasion)
 - **WARIO:** iQue textures
 - **Zack:** Toad icon (sm64coopdx)
+
+
+*my english is bad lol*
