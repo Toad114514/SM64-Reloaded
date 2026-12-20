@@ -1,0 +1,95 @@
+name: Build and release SM64 Reloaded (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag / 发布标签（例如 sm64iquedx-2026-12-21）"
+        required: true
+        type: string
+      release_name:
+        description: "Release title / 发布标题（留空使用 tag）"
+        required: false
+        default: ""
+        type: string
+      draft:
+        description: "创建为草稿 / Create as draft"
+        required: false
+        default: false
+        type: boolean
+      prerelease:
+        description: "标记为预发布 / Mark as pre-release"
+        required: false
+        default: false
+        type: boolean
+      ique_tex:
+        description: "包含神游本地化贴图（--ique-tex）"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-sm64iquedx-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install Pillow
+        run: python3 -m pip install --no-cache-dir pillow
+
+      - name: Build DynOS pack
+        env:
+          IQUE_TEX: ${{ inputs.ique_tex }}
+        run: |
+          set -euo pipefail
+          args=(--out "_build/dynos/SM64 Reloaded")
+          if [ "${IQUE_TEX}" = "true" ]; then
+            args+=(--ique-tex)
+          fi
+          ./sm64iquedx.sh "${args[@]}"
+
+      - name: Package release zip
+        run: |
+          set -euo pipefail
+          cd "_build/dynos/SM64 Reloaded"
+          zip -9 -r "${GITHUB_WORKSPACE}/SM64-Reloaded-for-sm64iquedx.zip" .
+          cd "${GITHUB_WORKSPACE}"
+          ls -lh SM64-Reloaded-for-sm64iquedx.zip
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SM64-Reloaded-for-sm64iquedx
+          path: SM64-Reloaded-for-sm64iquedx.zip
+          compression-level: 0
+          retention-days: 14
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.release_name || inputs.tag }}
+          draft: ${{ inputs.draft }}
+          prerelease: ${{ inputs.prerelease }}
+          files: SM64-Reloaded-for-sm64iquedx.zip
+          generate_release_notes: true
+          body: |
+            SM64 Reloaded DynOS pack for sm64coopdx (+ sm64iquedx).
+
+            解压到 sm64coopdx 的 `dynos/packs/` 下，目录名保持 `SM64 Reloaded`，并在游戏内启用。
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
