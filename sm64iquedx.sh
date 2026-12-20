@@ -9,8 +9,10 @@
 #      （产出 SUPER MARIO 64/_build/SM64 Reloaded (sm64ex)/gfx/...）；
 #   3. 把 sm64ex 输出去掉 gfx/ 前缀，与 iQue 纹理合并为一个 sm64coopdx
 #      DynOS 包（actors/、levels/、textures/，其中含 textures/sm64iquedx/）；
-#      带 --ique-tex 时再用神游本地化贴图覆盖包内已有的原版 DynOS 节点
-#      （能量表「能量」、选关「关卡」、标题画面 / Game Over 背景等）。
+#      带 --ique-tex 时再写入神游本地化贴图的独立 DynOS 节点
+#      （textures/sm64iquedx/：能量表「能量」、选关「关卡」、标题画面 /
+#      Game Over 背景等）；开启「中文纹理」时模块使用它们，关闭时回到
+#      原版英文节点及其 Reloaded 贴图。
 #
 # sm64ex.sh 会交互式询问纹理格式；本脚本用 --dds 选择 .dds，默认 PNG。
 #
@@ -22,8 +24,8 @@
 #               默认: <脚本目录>/_build/dynos/SM64 Reloaded
 #   --dds       使用 .dds 纹理（需要提前准备好 .dds 源文件）
 #   --png       使用 .png 纹理（默认）
-#   --ique-tex  用神游本地化贴图替换包内已有的原版 DynOS 节点
-#               （默认关闭，保留 Reloaded 的高清原版贴图）
+#   --ique-tex  额外写入神游本地化贴图节点（textures/sm64iquedx/...），
+#               供开启「中文纹理」时使用（默认关闭，中文纹理回退 ROM 贴图）
 #   -h, --help  显示本帮助
 #
 # 要求：bash 4+（sm64ex.sh 用到 globstar）、带 Pillow 的 Python 3。
@@ -133,7 +135,7 @@ mkdir -p "${OUT_DIR}/textures"
 cp -R "${STAGE}/ique/textures/sm64iquedx" "${OUT_DIR}/textures/sm64iquedx"
 
 if [ "${IQUE_TEX}" -eq 1 ]; then
-    echo "==> 应用神游本地化贴图（覆盖包内已有的原版节点）"
+    echo "==> 应用神游本地化贴图（写入 textures/sm64iquedx/ 槽位）"
     while IFS='|' read -r src_rel dst_rel; do
         [ -n "${src_rel}" ] || continue
         src="${SCRIPT_DIR}/${src_rel}"
@@ -142,28 +144,23 @@ if [ "${IQUE_TEX}" -eq 1 ]; then
             echo "错误：找不到神游贴图 ${src}" >&2
             exit 1
         fi
-        if [ ! -f "${dst}" ] && [ ! -f "${dst%.png}.dds" ]; then
-            echo "错误：包内没有可替换的原版节点 ${dst}" >&2
-            exit 1
-        fi
+        mkdir -p "$(dirname -- "${dst}")"
         cp -f "${src}" "${dst}"
         # 若输出为 .dds，同名 .dds 会与 PNG 冲突，删掉让 PNG 生效
-        if [ "${dst}" != "${dst%.png}" ]; then
-            rm -f "${dst%.png}.dds"
-        fi
+        rm -f "${dst%.png}.dds"
     done <<'IQUE_TEX_MAP'
-SUPER MARIO 64/HUD/Course/iQue/SUPER MARIO 64#CBC66B93#0#2_all.png|levels/menu/main_menu_seg7.0D1A8.rgba16.png
-SUPER MARIO 64/HUD/Course/iQue/SUPER MARIO 64#F73E23B8#0#2_all.png|levels/menu/main_menu_seg7.0E1A8.rgba16.png
-SUPER MARIO 64/HUD/Power Meter/iQue/SUPER MARIO 64#8C52B115#0#2_all.png|actors/power_meter/power_meter_left_side.rgba16.png
-SUPER MARIO 64/HUD/Power Meter/iQue/SUPER MARIO 64#567A4E13#0#2_all.png|actors/power_meter/power_meter_right_side.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#69DA4B2D#0#2_all.png|textures/title_screen_bg/title_screen_bg.001C0.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#7D0AED5E#0#2_all.png|textures/title_screen_bg/title_screen_bg.00E40.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#A918230E#0#2_all.png|textures/title_screen_bg/title_screen_bg.01AC0.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#624F4862#0#2_all.png|textures/title_screen_bg/title_screen_bg.02740.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#8354C629#0#2_all.png|textures/title_screen_bg/title_screen_bg.033C0.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#53F6CD7D#0#2_all.png|textures/title_screen_bg/title_screen_bg.04040.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#62A06EEF#0#2_all.png|textures/title_screen_bg/title_screen_bg.04CC0.rgba16.png
-SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#E110CE4F#0#2_all.png|textures/title_screen_bg/title_screen_bg.05940.rgba16.png
+SUPER MARIO 64/HUD/Course/iQue/SUPER MARIO 64#CBC66B93#0#2_all.png|textures/sm64iquedx/menu_course_upper.rgba16.png
+SUPER MARIO 64/HUD/Course/iQue/SUPER MARIO 64#F73E23B8#0#2_all.png|textures/sm64iquedx/menu_course_lower.rgba16.png
+SUPER MARIO 64/HUD/Power Meter/iQue/SUPER MARIO 64#8C52B115#0#2_all.png|textures/sm64iquedx/power_meter_left_side.rgba16.png
+SUPER MARIO 64/HUD/Power Meter/iQue/SUPER MARIO 64#567A4E13#0#2_all.png|textures/sm64iquedx/power_meter_right_side.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#69DA4B2D#0#2_all.png|textures/sm64iquedx/title_texture_0A0001C0.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#7D0AED5E#0#2_all.png|textures/sm64iquedx/title_texture_0A000E40.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#A918230E#0#2_all.png|textures/sm64iquedx/title_texture_0A001AC0.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Title (iQue)/SUPER MARIO 64#624F4862#0#2_all.png|textures/sm64iquedx/title_texture_0A002740.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#8354C629#0#2_all.png|textures/sm64iquedx/title_texture_0A0033C0.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#53F6CD7D#0#2_all.png|textures/sm64iquedx/title_texture_0A004040.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#62A06EEF#0#2_all.png|textures/sm64iquedx/title_texture_0A004CC0.rgba16.png
+SUPER MARIO 64/Boot/Press Start/Game Over (iQue)/SUPER MARIO 64#E110CE4F#0#2_all.png|textures/sm64iquedx/title_texture_0A005940.rgba16.png
 IQUE_TEX_MAP
 fi
 
